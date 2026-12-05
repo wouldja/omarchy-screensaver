@@ -6,12 +6,16 @@ import Quickshell.Services.Mpris
 import Quickshell.Wayland
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 
 Panel {
   id: root
   moduleName: "io.github.wouldja.screensaver"
   ipcTarget: "io.github.wouldja.screensaver"
+
+  readonly property color ink: bar ? bar.foreground : Commons.Color.foreground
+  readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   property bool saverEnabled: true
   property int seconds: 150
@@ -300,8 +304,8 @@ Panel {
             meta: !root.saverEnabled
               ? "TURNED OFF"
               : (root.inhibiting ? "PAUSED FOR VIDEO" : Model.durationLabel(Model.stops()[Math.round(waitSlider.dragging ? waitSlider.liveValue : root.minuteIndex)]))
-            foreground: root.bar.foreground
-            fontFamily: root.bar.fontFamily
+            foreground: root.ink
+            fontFamily: root.fontFamily
             iconOpacity: root.saverEnabled ? 1.0 : 0.45
             iconComponent: heroIcon
             trailingControl: Component {
@@ -317,7 +321,7 @@ Panel {
           }
         }
 
-        PanelSeparator { foreground: root.bar.foreground }
+        PanelSeparator { foreground: root.ink }
 
         Column {
           width: parent.width
@@ -331,8 +335,8 @@ Panel {
             PanelSectionHeader {
               id: waitHeader
               text: "WAIT"
-              foreground: root.bar.foreground
-              fontFamily: root.bar.fontFamily
+              foreground: root.ink
+              fontFamily: root.fontFamily
               anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
             }
@@ -341,8 +345,8 @@ Panel {
               id: waitValue
               textFormat: Text.PlainText
               text: Model.stops()[Math.round(waitSlider.dragging ? waitSlider.liveValue : root.minuteIndex)] + " min"
-              color: Qt.darker(root.bar.foreground, 1.4)
-              font.family: root.bar.fontFamily
+              color: Qt.darker(root.ink, 1.4)
+              font.family: root.fontFamily
               font.pixelSize: Style.font.caption
               font.bold: true
               anchors.right: parent.right
@@ -356,7 +360,7 @@ Panel {
             width: parent.width
             height: waitSlider.implicitHeight + Style.spacing.controlGap
             hasCursor: root.cursorActive && root.focusSection === "wait"
-            foreground: root.bar.foreground
+            foreground: root.ink
             outline: true
 
             PanelSlider {
@@ -388,9 +392,9 @@ Panel {
           width: parent.width
           label: "Pause when video is playing"
           description: "Keep the screensaver and the password lock off while a video is playing."
-          foreground: root.bar.foreground
-          accent: Color.accent
-          fontFamily: root.bar.fontFamily
+          foreground: root.ink
+          accent: Commons.Color.accent
+          fontFamily: root.fontFamily
           checked: root.pauseOnVideo
           hasCursor: root.cursorActive && root.focusSection === "video"
           onHovered: function(h) {
@@ -410,8 +414,8 @@ Panel {
     Text {
       textFormat: Text.PlainText
       text: root.saverEnabled ? "󱄄" : "󰀝"
-      color: root.bar.foreground
-      font.family: root.bar.fontFamily
+      color: root.ink
+      font.family: root.fontFamily
       font.pixelSize: Style.font.display
     }
   }
